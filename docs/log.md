@@ -7,3 +7,4 @@
 | 2026-12-14 | moi | 3, tickets | 30 min | 8 tickets publiés 
 | 2026-12-14 | moi | 4, ticket #2 | 1h | Rooms + sélecteur, tests verts | analyse de sonar qube echoue mais apres on a coriigé le probleme|
 | 2026-12-14 | moi | 5, ticket #3 | 15 min | booking availble room 
+2026-12-14 | moi | 6, ticket #4 | 30 min | booking rules 

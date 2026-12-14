@@ -1,0 +1,41 @@
+package edu.campus.booking.booking;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import org.springframework.stereotype.Service;
+
+@Service
+public class BookingService {
+
+    private final Clock clock;
+
+    public BookingService(Clock clock) {
+        this.clock = clock;
+    }
+
+    public void validate(LocalDate date, LocalTime startTime, LocalTime endTime) {
+        if (date == null || startTime == null || endTime == null) {
+            throw new BookingRefusalException("date, startTime, and endTime are required");
+        }
+        if (!startTime.isBefore(endTime)) {
+            throw new BookingRefusalException("startTime must be before endTime");
+        }
+        LocalDateTime now = LocalDateTime.now(clock);
+        if (LocalDateTime.of(date, startTime).isBefore(now)) {
+            throw new BookingRefusalException("start must not be in the past");
+        }
+        if (Duration.between(startTime, endTime).toMinutes() > 240) {
+            throw new BookingRefusalException("duration must not exceed 4 hours");
+        }
+        if (startTime.isBefore(LocalTime.of(8, 0)) || endTime.isAfter(LocalTime.of(18, 0))) {
+            throw new BookingRefusalException("booking must fall within Opening Hours (08:00-18:00)");
+        }
+        LocalDate today = now.toLocalDate();
+        if (date.isAfter(today.plusDays(14))) {
+            throw new BookingRefusalException("date must be within the Advance Window (14 days)");
+        }
+    }
+}
