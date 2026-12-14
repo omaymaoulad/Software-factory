@@ -22,11 +22,13 @@ public class BookingController {
     private final BookingRepository bookingRepository;
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
+    private final BookingService bookingService;
 
-    public BookingController(BookingRepository bookingRepository, RoomRepository roomRepository, UserRepository userRepository) {
+    public BookingController(BookingRepository bookingRepository, RoomRepository roomRepository, UserRepository userRepository, BookingService bookingService) {
         this.bookingRepository = bookingRepository;
         this.roomRepository = roomRepository;
         this.userRepository = userRepository;
+        this.bookingService = bookingService;
     }
 
     @GetMapping("/rooms/{id}/book")
@@ -63,9 +65,32 @@ public class BookingController {
                 .orElseThrow(() -> new IllegalArgumentException("Unknown user"));
         Room room = roomRepository.findById(roomId)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown room"));
-        Booking booking = new Booking(currentUser, room, LocalDate.parse(date), LocalTime.parse(startTime), LocalTime.parse(endTime));
+        LocalDate bookingDate = parseDate(date);
+        LocalTime bookingStartTime = parseTime(startTime);
+        LocalTime bookingEndTime = parseTime(endTime);
+        try {
+            bookingService.validate(bookingDate, bookingStartTime, bookingEndTime);
+        } catch (BookingRefusalException refusal) {
+            redirectAttributes.addFlashAttribute("message", refusal.getMessage());
+            return "redirect:/rooms/" + roomId;
+        }
+        Booking booking = new Booking(currentUser, room, bookingDate, bookingStartTime, bookingEndTime);
         bookingRepository.save(booking);
         redirectAttributes.addFlashAttribute("message", "Booking confirmed");
         return "redirect:/rooms/" + roomId;
+    }
+
+    private LocalDate parseDate(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return LocalDate.parse(value);
+    }
+
+    private LocalTime parseTime(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return LocalTime.parse(value);
     }
 }
