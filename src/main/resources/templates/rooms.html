@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Rooms</title>
+</head>
+<body>
+<header>
+    <form th:action="@{/current-user}" method="post">
+        <label for="userId">Current User</label>
+        <select id="userId" name="userId">
+            <option value="">Choose a user</option>
+            <option th:each="user : ${users}"
+                    th:value="${user.id}"
+                    th:text="${user.label()}"
+                    th:selected="${currentUserId != null and currentUserId == user.id}">
+            </option>
+        </select>
+        <button type="submit">Set Current User</button>
+    </form>
+</header>
+<h1>Rooms</h1>
+<table>
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Capacity</th>
+        <th>Restricted</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="room : ${rooms}">
+        <td th:text="${room.name}">Name</td>
+        <td th:text="${room.capacity}">0</td>
+        <td th:text="${room.restricted} ? 'Yes' : 'No'">No</td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
