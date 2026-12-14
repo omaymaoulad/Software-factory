@@ -26,6 +26,7 @@
         <th>Name</th>
         <th>Capacity</th>
         <th>Restricted</th>
+        <th>Action</th>
     </tr>
     </thead>
     <tbody>
@@ -33,6 +34,7 @@
         <td th:text="${room.name}">Name</td>
         <td th:text="${room.capacity}">0</td>
         <td th:text="${room.restricted} ? 'Yes' : 'No'">No</td>
+        <td><a th:href="@{/rooms/{id}/book(id=${room.id})}">Book</a></td>
     </tr>
     </tbody>
 </table>

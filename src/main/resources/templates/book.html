@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Book Room</title>
+</head>
+<body>
+<header>
+    <form th:action="@{/current-user}" method="post">
+        <label for="userId">Current User</label>
+        <select id="userId" name="userId">
+            <option value="">Choose a user</option>
+            <option th:each="user : ${users}"
+                    th:value="${user.id}"
+                    th:text="${user.label()}"
+                    th:selected="${currentUserId != null and currentUserId == user.id}">
+            </option>
+        </select>
+        <button type="submit">Set Current User</button>
+    </form>
+</header>
+<h1 th:text="'Book ' + ${room.name}">Book Room</h1>
+<form th:action="@{/bookings}" method="post">
+    <input type="hidden" name="roomId" th:value="${room.id}" />
+    <label for="date">Date</label>
+    <input id="date" name="date" type="date" required />
+    <label for="startTime">Start time</label>
+    <input id="startTime" name="startTime" type="time" required />
+    <label for="endTime">End time</label>
+    <input id="endTime" name="endTime" type="time" required />
+    <button type="submit">Book</button>
+</form>
+<p><a th:href="@{/rooms/{id}(id=${room.id})}">Back to room</a></p>
+</body>
+</html>
