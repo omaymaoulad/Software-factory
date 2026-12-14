@@ -11,5 +11,7 @@ A **Booking** belongs to the **User** who created it. Only that owning **User** 
 ## Consequences
 
 - Cancelling after `startTime` (or on a past date) must be rejected.
+- A refused **Cancellation** (not the owner, or `startTime` already reached) shows a clear message explaining the reason and makes no change.
+- A successful **Cancellation** shows a clear confirmation message.
 - A cancelled **Booking** must no longer count as a conflict for the **Room**, so it has to be excluded from overlap checks and from **Availability**.
 - Whether a cancelled **Booking** is removed or retained as a cancelled record is a separate storage decision.

@@ -1,6 +1,6 @@
 # A Room's Bookings are public, showing only the owner's name
 
-The brief complains that "nobody knows who has a room", so attribution must be visible. On a **Room**'s page, every **Booking** for that **Room** is shown to every **User**, and the only detail exposed about the owning **User** is their name. No email, no other profile data. This directly answers the brief while keeping exposure minimal.
+The brief complains that "nobody knows who has a room", so attribution must be visible. On a **Room**'s page, every **Booking** for that **Room** is shown to every **User**, and the only detail exposed about the owning **User** is their name. No email, no other profile data. **Restricted Room**s remain visible to everyone in the room list (restriction applies to booking, not visibility). This directly answers the brief while keeping exposure minimal.
 
 ## Considered Options
 

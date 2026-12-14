@@ -13,4 +13,5 @@ Two **User**s may try to book the same **Room** for overlapping times at the sam
 
 - **Booking** creation must be transactional.
 - Locking is per **Room**, so bookings on different **Room**s do not block each other.
+- The loser of a concurrent conflict (or any overlap) is refused with a clear message stating the **Room** is not available on that slot.
 - Acceptance criterion: an automated test must prove that two simultaneous overlapping **Booking** attempts for the same **Room** result in exactly one **Booking** and one conflict.

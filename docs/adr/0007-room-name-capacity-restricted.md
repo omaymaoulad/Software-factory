@@ -12,3 +12,4 @@ A **Room** is described by a unique `name`, a `capacity`, and a boolean `restric
 
 - `name` is unique.
 - `capacity` is display-only; it must not gate or affect any **Booking**.
+- A **Restricted Room** is visible to every **User** in the room list, but a `Student` attempt to book it is refused with a clear message stating that only **Staff** may book a **Restricted Room** (no **Booking** created).

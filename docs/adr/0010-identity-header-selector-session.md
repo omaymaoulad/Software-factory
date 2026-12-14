@@ -12,3 +12,4 @@ A **User** picks who they are from a header selector listing the predefined **Us
 
 - The **Current User** lives in the HTTP session.
 - Booking and **Cancellation** must require a **Current User**; browsing must not.
+- Attempting to book or cancel with no **Current User** is refused with a clear message asking to choose a **Current User**; no change is made.
