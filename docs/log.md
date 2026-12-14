@@ -5,3 +5,5 @@
 | 2026-12-13 | moi | 1, grilling | 1h | OpenCode (modèle Big Pickle), 13 questions, GLOSSARY.md, ADRs, critères d'acceptation | Hésitation sur l'authentification (hors périmètre). Durée maximale et fenêtre de réservation non demandées par l'agent, ajoutées par moi. |
 | 2026-12-14 | moi | 2, grilling | 30min | OpenCode (modèle Big Pickle),  7 questions, GLOSSARY.md, ADRs, critères d'acceptation | Hésitation sur l'authentification (hors périmètre). Durée maximale et fenêtre de réservation non demandées par l'agent, ajoutées par moi. |
 | 2026-12-14 | moi | 3, tickets | 30 min | 8 tickets publiés 
+| 2026-12-14 | moi | 4, ticket #2 | 1h | Rooms + sélecteur, tests verts | analyse de sonar qube echoue mais apres on a coriigé le probleme|
+| 2026-12-14 | moi | 5, ticket #3 | 15 min | booking availble room 
