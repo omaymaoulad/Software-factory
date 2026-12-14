@@ -1,0 +1,198 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PROTOTYPE - Room free slots (throwaway)</title>
+  <style>
+    :root { --ink:#1f2937; --muted:#6b7280; --line:#d1d5db; --bg:#f8fafc; --card:#ffffff; --free:#dcfce7; --free-border:#16a34a; --booked:#fee2e2; --booked-border:#dc2626; --accent:#0f766e; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: "Segoe UI", Tahoma, sans-serif; color:var(--ink); background:var(--bg); }
+    .wrap { max-width: 980px; margin: 32px auto 96px; padding: 0 20px; }
+    .banner { background:#fff7ed; border:1px solid #fdba74; color:#9a3412; padding:10px 14px; border-radius:8px; font-size:14px; margin-bottom:18px; }
+    h1 { margin:0 0 4px; font-size:28px; }
+    .sub { color:var(--muted); margin:0 0 20px; }
+    .meta { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:20px; font-size:14px; }
+    .meta span { background:#eef2ff; color:#3730a3; padding:4px 10px; border-radius:999px; }
+    .variant { display:none; }
+    .variant.active { display:block; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+    .note { margin-top:14px; color:var(--muted); font-size:13px; }
+    h2 { margin:0 0 6px; font-size:20px; }
+    .vdesc { color:var(--muted); margin:0 0 18px; font-size:14px; }
+
+    /* Variant A: day timeline */
+    .timeline { position:relative; border-left:3px solid #cbd5e1; margin-left:54px; padding:6px 0; }
+    .slot { position:relative; margin:0 0 0 18px; padding:12px 14px; border-radius:8px; border:1px solid var(--line); min-height:56px; }
+    .slot + .slot { margin-top:10px; }
+    .slot .time { position:absolute; left:-86px; top:12px; width:60px; text-align:right; font-size:13px; color:var(--muted); font-variant-numeric: tabular-nums; }
+    .slot .dot { position:absolute; left:-27px; top:16px; width:12px; height:12px; border-radius:50%; background:#94a3b8; border:2px solid var(--bg); }
+    .slot.free { background:var(--free); border-color:#86efac; }
+    .slot.free .dot { background:var(--free-border); }
+    .slot.booked { background:var(--booked); border-color:#fca5a5; }
+    .slot.booked .dot { background:var(--booked-border); }
+    .slot .label { font-weight:600; font-size:15px; }
+    .slot .detail { font-size:13px; color:#374151; margin-top:4px; }
+    .legend { display:flex; gap:18px; margin-top:16px; font-size:13px; color:var(--muted); }
+    .swatch { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:middle; margin-right:6px; }
+
+    /* Variant B: free-slot cards list */
+    .summary { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
+    .summary .pill { padding:10px 14px; border-radius:10px; background:#f1f5f9; font-size:14px; }
+    .summary .pill strong { font-size:20px; display:block; color:var(--accent); }
+    .slots { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px; }
+    .free-card { border:1px solid #86efac; background:linear-gradient(180deg,#f0fdf4,#ffffff); border-radius:10px; padding:16px; }
+    .free-card .range { font-size:20px; font-weight:700; color:#166534; font-variant-numeric: tabular-nums; }
+    .free-card .dur { margin-top:6px; font-size:13px; color:var(--muted); }
+    .free-card .cta { margin-top:14px; display:inline-block; padding:8px 12px; background:var(--accent); color:#fff; border-radius:6px; font-size:13px; text-decoration:none; }
+    .booked-list { margin-top:22px; border-top:1px solid var(--line); padding-top:14px; }
+    .booked-list h3 { margin:0 0 10px; font-size:14px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+    .booked-row { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px dashed #e5e7eb; font-size:14px; }
+    .booked-row:last-child { border-bottom:none; }
+    .booked-row .who { color:var(--muted); }
+
+    /* switcher */
+    .switcher { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#111827; color:#fff; padding:10px 14px; border-radius:999px; display:flex; align-items:center; gap:14px; box-shadow:0 8px 24px rgba(0,0,0,.25); z-index:50; font-size:14px; }
+    .switcher button { background:#374151; color:#fff; border:none; width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:16px; }
+    .switcher button:hover { background:#4b5563; }
+    .switcher .label { min-width:240px; text-align:center; }
+    .switcher .hint { color:#9ca3af; font-size:12px; margin-left:6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="banner"><strong>THROWAWAY PROTOTYPE</strong> — answers "how to display a Room's free slots for one day?" Not production code. Uses sample data; no persistence.</div>
+    <h1>Hall A — free slots for one day</h1>
+    <p class="sub">Two structurally different ways to show when a Room is free (Opening Hours 08:00–18:00). Sample date: 2026-06-15.</p>
+    <div class="meta">
+      <span>Room: Hall A (capacity 30)</span>
+      <span>Date: 2026-06-15</span>
+      <span>Opening Hours: 08:00–18:00</span>
+    </div>
+
+    <div id="variant-a" class="variant">
+      <div class="card">
+        <h2>Variant A — Day timeline (gaps = free)</h2>
+        <p class="vdesc">A vertical time schedule for the whole day. Booked blocks and free gaps share the same timeline, so you see availability in context of what is already booked.</p>
+        <div class="timeline">
+          <div class="slot free">
+            <span class="time">08:00</span><span class="dot"></span>
+            <div class="label">Free</div>
+            <div class="detail">08:00 – 09:30 (1h 30m available)</div>
+          </div>
+          <div class="slot booked">
+            <span class="time">09:30</span><span class="dot"></span>
+            <div class="label">Booked</div>
+            <div class="detail">09:30 – 11:00 · Alice</div>
+          </div>
+          <div class="slot free">
+            <span class="time">11:00</span><span class="dot"></span>
+            <div class="label">Free</div>
+            <div class="detail">11:00 – 13:00 (2h available)</div>
+          </div>
+          <div class="slot booked">
+            <span class="time">13:00</span><span class="dot"></span>
+            <div class="label">Booked</div>
+            <div class="detail">13:00 – 14:00 · Carol</div>
+          </div>
+          <div class="slot free">
+            <span class="time">14:00</span><span class="dot"></span>
+            <div class="label">Free</div>
+            <div class="detail">14:00 – 18:00 (4h available)</div>
+          </div>
+        </div>
+        <div class="legend">
+          <span><span class="swatch" style="background:var(--free);border:1px solid #86efac"></span>Free slot</span>
+          <span><span class="swatch" style="background:var(--booked);border:1px solid #fca5a5"></span>Booked (shows owner name)</span>
+        </div>
+        <p class="note">Strength: shows where gaps sit in the day and makes back-to-back boundaries obvious. Weakness: the user must read the gaps to know what they can book.</p>
+      </div>
+    </div>
+
+    <div id="variant-b" class="variant">
+      <div class="card">
+        <h2>Variant B — Free-slot cards (action-first list)</h2>
+        <p class="vdesc">Computes the free gaps and presents them as selectable windows, front and centre. Bookings are de-emphasised into a small "already booked" list below.</p>
+        <div class="summary">
+          <div class="pill"><strong>3</strong>free slots today</div>
+          <div class="pill"><strong>7h 30m</strong>total free</div>
+          <div class="pill"><strong>2</strong>bookings</div>
+        </div>
+        <div class="slots">
+          <div class="free-card">
+            <div class="range">08:00 – 09:30</div>
+            <div class="dur">1h 30m · morning</div>
+            <a class="cta" href="#" onclick="return false;">Book this slot</a>
+          </div>
+          <div class="free-card">
+            <div class="range">11:00 – 13:00</div>
+            <div class="dur">2h · midday</div>
+            <a class="cta" href="#" onclick="return false;">Book this slot</a>
+          </div>
+          <div class="free-card">
+            <div class="range">14:00 – 18:00</div>
+            <div class="dur">4h · afternoon</div>
+            <a class="cta" href="#" onclick="return false;">Book this slot</a>
+          </div>
+        </div>
+        <div class="booked-list">
+          <h3>Already booked on this day</h3>
+          <div class="booked-row"><span>09:30 – 11:00</span><span class="who">Alice</span></div>
+          <div class="booked-row"><span>13:00 – 14:00</span><span class="who">Carol</span></div>
+        </div>
+        <p class="note">Strength: answers "what can I book?" immediately and gives a clear action. Weakness: loses the day-at-a-glance sense of where the gaps sit on a clock.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="switcher" aria-label="Prototype variant switcher">
+    <button id="prev" type="button" aria-label="Previous variant">&#8592;</button>
+    <div class="label"><span id="vlabel"></span><span class="hint">(&#8592;/&#8594; keys)</span></div>
+    <button id="next" type="button" aria-label="Next variant">&#8594;</button>
+  </div>
+
+  <script>
+    (function () {
+      var variants = [
+        { key: 'A', name: 'Day timeline', id: 'variant-a' },
+        { key: 'B', name: 'Free-slot cards', id: 'variant-b' }
+      ];
+      function currentKey() {
+        var p = new URLSearchParams(window.location.search);
+        var v = (p.get('variant') || 'A').toUpperCase();
+        return variants.some(function (x) { return x.key === v; }) ? v : 'A';
+      }
+      function render() {
+        var key = currentKey();
+        variants.forEach(function (v) {
+          document.getElementById(v.id).classList.toggle('active', v.key === key);
+        });
+        var cur = variants.filter(function (v) { return v.key === key; })[0];
+        var idx = variants.indexOf(cur);
+        document.getElementById('vlabel').textContent = 'Variant ' + cur.key + ' — ' + cur.name + ' (' + (idx + 1) + '/' + variants.length + ')';
+      }
+      function setVariant(key) {
+        var url = new URL(window.location.href);
+        url.searchParams.set('variant', key);
+        window.history.replaceState({}, '', url);
+        render();
+      }
+      function move(dir) {
+        var key = currentKey();
+        var idx = variants.findIndex(function (v) { return v.key === key; });
+        var next = (idx + dir + variants.length) % variants.length;
+        setVariant(variants[next].key);
+      }
+      document.getElementById('prev').addEventListener('click', function () { move(-1); });
+      document.getElementById('next').addEventListener('click', function () { move(1); });
+      document.addEventListener('keydown', function (e) {
+        var tag = (e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); move(1); }
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
