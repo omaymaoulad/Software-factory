@@ -1,5 +1,8 @@
 package edu.campus.booking.booking;
 
+import edu.campus.booking.room.Room;
+import edu.campus.booking.user.Role;
+import edu.campus.booking.user.User;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -14,6 +17,13 @@ public class BookingService {
 
     public BookingService(Clock clock) {
         this.clock = clock;
+    }
+
+    public void validate(User user, Room room, LocalDate date, LocalTime startTime, LocalTime endTime) {
+        if (room.isRestricted() && user.getRole() != Role.STAFF) {
+            throw new BookingRefusalException("Only Staff may book a Restricted Room");
+        }
+        validate(date, startTime, endTime);
     }
 
     public void validate(LocalDate date, LocalTime startTime, LocalTime endTime) {

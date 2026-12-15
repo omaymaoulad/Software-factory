@@ -69,7 +69,7 @@ public class BookingController {
         LocalTime bookingStartTime = parseTime(startTime);
         LocalTime bookingEndTime = parseTime(endTime);
         try {
-            bookingService.validate(bookingDate, bookingStartTime, bookingEndTime);
+            bookingService.validate(currentUser, room, bookingDate, bookingStartTime, bookingEndTime);
         } catch (BookingRefusalException refusal) {
             redirectAttributes.addFlashAttribute("message", refusal.getMessage());
             return "redirect:/rooms/" + roomId;
