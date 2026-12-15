@@ -183,4 +183,73 @@ class BookingTests {
 
         assertEquals(0, bookingRepository.count());
     }
+
+    @Test
+    void refusesStudentBookingRestrictedRoomAndShowsReason() throws Exception {
+        bookingRepository.deleteAll();
+        User alice = userRepository.findAll().stream()
+                .filter(u -> u.getName().equals("Alice"))
+                .findFirst()
+                .orElseThrow();
+        Room lab1 = roomRepository.findAll().stream()
+                .filter(r -> r.getName().equals("Lab 1"))
+                .findFirst()
+                .orElseThrow();
+
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(CurrentUserController.CURRENT_USER_ID_SESSION_KEY, alice.getId());
+
+        MvcResult result = mockMvc.perform(post("/bookings").session(session)
+                        .param("roomId", lab1.getId().toString())
+                        .param("date", "2026-03-10")
+                        .param("startTime", "10:00")
+                        .param("endTime", "11:00"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/rooms/" + lab1.getId()))
+                .andExpect(flash().attribute("message", "Only Staff may book a Restricted Room"))
+                .andReturn();
+
+        mockMvc.perform(get("/rooms/" + lab1.getId()).session(session)
+                        .flashAttrs(result.getFlashMap()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Only Staff may book a Restricted Room")));
+
+        assertEquals(0, bookingRepository.count());
+    }
+
+    @Test
+    void staffUserCanBookRestrictedRoomAndReceiveConfirmation() throws Exception {
+        bookingRepository.deleteAll();
+        User carol = userRepository.findAll().stream()
+                .filter(u -> u.getName().equals("Carol"))
+                .findFirst()
+                .orElseThrow();
+        Room lab1 = roomRepository.findAll().stream()
+                .filter(r -> r.getName().equals("Lab 1"))
+                .findFirst()
+                .orElseThrow();
+
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(CurrentUserController.CURRENT_USER_ID_SESSION_KEY, carol.getId());
+
+        MvcResult postResult = mockMvc.perform(post("/bookings").session(session)
+                        .param("roomId", lab1.getId().toString())
+                        .param("date", "2026-03-10")
+                        .param("startTime", "10:00")
+                        .param("endTime", "11:00"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/rooms/" + lab1.getId()))
+                .andExpect(flash().attribute("message", "Booking confirmed"))
+                .andReturn();
+
+        mockMvc.perform(get("/rooms/" + lab1.getId()).session(session)
+                        .flashAttrs(postResult.getFlashMap()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Booking confirmed")));
+
+        assertEquals(1, bookingRepository.count());
+        Booking booking = bookingRepository.findAll().get(0);
+        assertEquals(carol.getId(), booking.getUser().getId());
+        assertEquals(lab1.getId(), booking.getRoom().getId());
+    }
 }

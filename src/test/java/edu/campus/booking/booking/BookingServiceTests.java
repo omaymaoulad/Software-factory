@@ -1,5 +1,8 @@
 package edu.campus.booking.booking;
 
+import edu.campus.booking.room.Room;
+import edu.campus.booking.user.Role;
+import edu.campus.booking.user.User;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -7,6 +10,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -85,5 +89,24 @@ class BookingServiceTests {
     @Test
     void allowsBookingOnAdvanceWindowBoundary() {
         bookingService.validate(LocalDate.of(2026, 3, 15), LocalTime.of(10, 0), LocalTime.of(11, 0));
+    }
+
+    @Test
+    void refusesStudentBookingRestrictedRoom() {
+        User student = new User("Alice", Role.STUDENT);
+        Room restrictedRoom = new Room("Lab 1", 16, true);
+
+        BookingRefusalException refusal = assertThrows(BookingRefusalException.class,
+                () -> bookingService.validate(student, restrictedRoom, LocalDate.of(2026, 3, 10), LocalTime.of(10, 0), LocalTime.of(11, 0)));
+
+        assertEquals("Only Staff may book a Restricted Room", refusal.getMessage());
+    }
+
+    @Test
+    void allowsStaffUserToBookRestrictedRoom() {
+        User staff = new User("Carol", Role.STAFF);
+        Room restrictedRoom = new Room("Lab 1", 16, true);
+
+        assertDoesNotThrow(() -> bookingService.validate(staff, restrictedRoom, LocalDate.of(2026, 3, 10), LocalTime.of(10, 0), LocalTime.of(11, 0)));
     }
 }
