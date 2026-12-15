@@ -10,4 +10,4 @@
 2026-12-14 | moi | 6, ticket #4 | 30 min | booking validation rules 
 2026-12-15 | moi | 7, ticket #5 | 30 min | Staff-only gate for a Restricted Room
 | 2026-12-15 | moi | 8, ticket #6 |30 min | Anti-chevauchement et test de concurrence | pas de commit automatique, commit fait par moi |
-
+ 2026-12-15 | moi | 9, ticket #7 | 24 min | Filtre de disponibilité |
