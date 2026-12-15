@@ -19,13 +19,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class BookingController {
 
-    private final BookingRepository bookingRepository;
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
     private final BookingService bookingService;
 
-    public BookingController(BookingRepository bookingRepository, RoomRepository roomRepository, UserRepository userRepository, BookingService bookingService) {
-        this.bookingRepository = bookingRepository;
+    public BookingController(RoomRepository roomRepository, UserRepository userRepository, BookingService bookingService) {
         this.roomRepository = roomRepository;
         this.userRepository = userRepository;
         this.bookingService = bookingService;
@@ -69,13 +67,11 @@ public class BookingController {
         LocalTime bookingStartTime = parseTime(startTime);
         LocalTime bookingEndTime = parseTime(endTime);
         try {
-            bookingService.validate(currentUser, room, bookingDate, bookingStartTime, bookingEndTime);
+            bookingService.book(currentUser, room, bookingDate, bookingStartTime, bookingEndTime);
         } catch (BookingRefusalException refusal) {
             redirectAttributes.addFlashAttribute("message", refusal.getMessage());
             return "redirect:/rooms/" + roomId;
         }
-        Booking booking = new Booking(currentUser, room, bookingDate, bookingStartTime, bookingEndTime);
-        bookingRepository.save(booking);
         redirectAttributes.addFlashAttribute("message", "Booking confirmed");
         return "redirect:/rooms/" + roomId;
     }

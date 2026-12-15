@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class BookingServiceTests {
 
     private final Clock clock = Clock.fixed(Instant.parse("2026-03-01T10:00:00Z"), ZoneId.of("UTC"));
-    private final BookingService bookingService = new BookingService(clock);
+    private final BookingService bookingService = new BookingService(clock, null, null);
 
     @Test
     void refusesBookingWhenStartTimeIsNotBeforeEndTime() {

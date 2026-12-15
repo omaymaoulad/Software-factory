@@ -4,6 +4,8 @@ import edu.campus.booking.room.Room;
 import edu.campus.booking.user.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -33,6 +35,10 @@ public class Booking {
     @Column(nullable = false)
     private LocalTime endTime;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private BookingStatus status = BookingStatus.ACTIVE;
+
     protected Booking() {
     }
 
@@ -42,6 +48,7 @@ public class Booking {
         this.date = date;
         this.startTime = startTime;
         this.endTime = endTime;
+        this.status = BookingStatus.ACTIVE;
     }
 
     public Long getId() {
@@ -66,5 +73,9 @@ public class Booking {
 
     public LocalTime getEndTime() {
         return endTime;
+    }
+
+    public BookingStatus getStatus() {
+        return status;
     }
 }

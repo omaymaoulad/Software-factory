@@ -1,6 +1,7 @@
 package edu.campus.booking.booking;
 
 import edu.campus.booking.room.Room;
+import edu.campus.booking.room.RoomRepository;
 import edu.campus.booking.user.Role;
 import edu.campus.booking.user.User;
 import java.time.Clock;
@@ -9,14 +10,30 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class BookingService {
 
     private final Clock clock;
+    private final BookingRepository bookingRepository;
+    private final RoomRepository roomRepository;
 
-    public BookingService(Clock clock) {
+    public BookingService(Clock clock, BookingRepository bookingRepository, RoomRepository roomRepository) {
         this.clock = clock;
+        this.bookingRepository = bookingRepository;
+        this.roomRepository = roomRepository;
+    }
+
+    @Transactional
+    public Booking book(User user, Room room, LocalDate date, LocalTime startTime, LocalTime endTime) {
+        Room lockedRoom = roomRepository.findByIdForUpdate(room.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Unknown room"));
+        validate(user, lockedRoom, date, startTime, endTime);
+        if (bookingRepository.existsOverlappingBooking(lockedRoom, date, startTime, endTime)) {
+            throw new BookingRefusalException("Room is not available on that slot");
+        }
+        return bookingRepository.save(new Booking(user, lockedRoom, date, startTime, endTime));
     }
 
     public void validate(User user, Room room, LocalDate date, LocalTime startTime, LocalTime endTime) {
