@@ -24,6 +24,48 @@
 <p>Capacity: <span th:text="${room.capacity}">0</span></p>
 <p>Restricted: <span th:text="${room.restricted} ? 'Yes' : 'No'">No</span></p>
 <p><a th:href="@{/rooms/{id}/book(id=${room.id})}">Book this room</a></p>
+
+<h2>Bookings</h2>
+<table>
+    <thead>
+    <tr>
+        <th>Date</th>
+        <th>Start</th>
+        <th>End</th>
+        <th>Owner</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="booking : ${bookings}">
+        <td th:text="${booking.date}">2026-03-10</td>
+        <td th:text="${booking.startTime}">10:00</td>
+        <td th:text="${booking.endTime}">11:00</td>
+        <td th:text="${booking.user.name}">Alice</td>
+    </tr>
+    </tbody>
+</table>
+
+<h2>Availability</h2>
+<form th:action="@{/rooms/{id}(id=${room.id})}" method="get">
+    <label for="date">Date</label>
+    <input id="date" type="date" name="date" th:value="${date}">
+    <button type="submit">Show availability</button>
+</form>
+<table th:if="${!#lists.isEmpty(hourSlots)}">
+    <thead>
+    <tr>
+        <th>Hour</th>
+        <th>Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="slot : ${hourSlots}">
+        <td th:text="${slot.label}">08:00-09:00</td>
+        <td th:text="${slot.occupied} ? 'occupied' : 'free'">free</td>
+    </tr>
+    </tbody>
+</table>
+
 <p><a th:href="@{/rooms}">Back to rooms</a></p>
 </body>
 </html>

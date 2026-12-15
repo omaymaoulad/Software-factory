@@ -78,4 +78,8 @@ public class Booking {
     public BookingStatus getStatus() {
         return status;
     }
+
+    public void cancel() {
+        this.status = BookingStatus.CANCELLED;
+    }
 }

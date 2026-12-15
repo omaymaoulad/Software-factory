@@ -38,15 +38,6 @@ public class BookingController {
         return "book";
     }
 
-    @GetMapping("/rooms/{id}")
-    public String showRoom(@PathVariable("id") Long roomId, Model model, HttpSession session) {
-        Room room = roomRepository.findById(roomId).orElseThrow(() -> new IllegalArgumentException("Unknown room"));
-        model.addAttribute("room", room);
-        model.addAttribute("users", userRepository.findAll());
-        model.addAttribute("currentUserId", session.getAttribute(CurrentUserController.CURRENT_USER_ID_SESSION_KEY));
-        return "room";
-    }
-
     @PostMapping("/bookings")
     public String bookRoom(@RequestParam("roomId") Long roomId,
                            @RequestParam("date") String date,
