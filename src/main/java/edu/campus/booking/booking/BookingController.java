@@ -67,6 +67,30 @@ public class BookingController {
         return "redirect:/rooms/" + roomId;
     }
 
+    @PostMapping("/bookings/{id}/cancel")
+    public String cancelBooking(@PathVariable("id") Long bookingId,
+                                HttpSession session,
+                                RedirectAttributes redirectAttributes) {
+        Booking booking = bookingService.findById(bookingId)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown booking"));
+        Long roomId = booking.getRoom().getId();
+        Long currentUserId = (Long) session.getAttribute(CurrentUserController.CURRENT_USER_ID_SESSION_KEY);
+        if (currentUserId == null) {
+            redirectAttributes.addFlashAttribute("message", "Select a Current User before cancelling");
+            return "redirect:/rooms/" + roomId;
+        }
+        User currentUser = userRepository.findById(currentUserId)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown user"));
+        try {
+            bookingService.cancel(currentUser, bookingId);
+        } catch (BookingRefusalException refusal) {
+            redirectAttributes.addFlashAttribute("message", refusal.getMessage());
+            return "redirect:/rooms/" + roomId;
+        }
+        redirectAttributes.addFlashAttribute("message", "Booking cancelled");
+        return "redirect:/rooms/" + roomId;
+    }
+
     private LocalDate parseDate(String value) {
         if (value == null || value.isBlank()) {
             return null;
