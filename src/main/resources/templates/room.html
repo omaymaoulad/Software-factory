@@ -33,6 +33,7 @@
         <th>Start</th>
         <th>End</th>
         <th>Owner</th>
+        <th>Action</th>
     </tr>
     </thead>
     <tbody>
@@ -41,6 +42,11 @@
         <td th:text="${booking.startTime}">10:00</td>
         <td th:text="${booking.endTime}">11:00</td>
         <td th:text="${booking.user.name}">Alice</td>
+        <td>
+            <form th:action="@{/bookings/{id}/cancel(id=${booking.id})}" method="post">
+                <button type="submit">Cancel</button>
+            </form>
+        </td>
     </tr>
     </tbody>
 </table>

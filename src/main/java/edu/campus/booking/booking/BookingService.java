@@ -9,6 +9,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -64,5 +65,27 @@ public class BookingService {
         if (date.isAfter(today.plusDays(14))) {
             throw new BookingRefusalException("date must be within the Advance Window (14 days)");
         }
+    }
+
+    @Transactional
+    public void cancel(User currentUser, Long bookingId) {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown booking"));
+        if (!booking.getUser().getId().equals(currentUser.getId())) {
+            throw new BookingRefusalException("Only the owning User may cancel a Booking");
+        }
+        if (booking.getStatus() == BookingStatus.CANCELLED) {
+            throw new BookingRefusalException("Booking is already cancelled");
+        }
+        LocalDateTime now = LocalDateTime.now(clock);
+        if (!now.isBefore(LocalDateTime.of(booking.getDate(), booking.getStartTime()))) {
+            throw new BookingRefusalException("A Booking may be cancelled only before its startTime");
+        }
+        booking.cancel();
+        bookingRepository.save(booking);
+    }
+
+    public Optional<Booking> findById(Long bookingId) {
+        return bookingRepository.findById(bookingId);
     }
 }
