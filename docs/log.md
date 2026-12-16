@@ -11,3 +11,5 @@
 2026-12-15 | moi | 7, ticket #5 | 30 min | Staff-only gate for a Restricted Room
 | 2026-12-15 | moi | 8, ticket #6 |30 min | Anti-chevauchement et test de concurrence | pas de commit automatique, commit fait par moi |
  2026-12-15 | moi | 9, ticket #7 | 24 min | Filtre de disponibilité |
+| 2026-12-15 | moi | 10, ticket #8 | 30 min| Page Room, Bookings, grille horaire 
+ 2026-12-16 | moi | 11, ticket #9 |30 min | Annulation par le propriétaire 
