@@ -74,6 +74,9 @@ public class BookingService {
         if (!booking.getUser().getId().equals(currentUser.getId())) {
             throw new BookingRefusalException("Only the owning User may cancel a Booking");
         }
+        if (booking.getStatus() == BookingStatus.CANCELLED) {
+            throw new BookingRefusalException("Booking is already cancelled");
+        }
         LocalDateTime now = LocalDateTime.now(clock);
         if (!now.isBefore(LocalDateTime.of(booking.getDate(), booking.getStartTime()))) {
             throw new BookingRefusalException("A Booking may be cancelled only before its startTime");

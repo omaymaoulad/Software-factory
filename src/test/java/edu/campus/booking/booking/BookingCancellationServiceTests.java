@@ -101,4 +101,17 @@ class BookingCancellationServiceTests {
         assertEquals(2, bookingRepository.count());
         assertEquals(BookingStatus.CANCELLED, bookingRepository.findById(booking.getId()).orElseThrow().getStatus());
     }
+
+    @Test
+    void cancellingAnAlreadyCancelledBookingIsRefused() {
+        Booking booking = bookingService.book(alice, hallA, LocalDate.of(2026, 3, 10), LocalTime.of(10, 0), LocalTime.of(11, 0));
+        bookingService.cancel(alice, booking.getId());
+
+        BookingRefusalException refusal = assertThrows(BookingRefusalException.class,
+                () -> bookingService.cancel(alice, booking.getId()));
+
+        assertEquals("Booking is already cancelled", refusal.getMessage());
+        Booking unchanged = bookingRepository.findById(booking.getId()).orElseThrow();
+        assertEquals(BookingStatus.CANCELLED, unchanged.getStatus());
+    }
 }
