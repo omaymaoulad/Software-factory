@@ -1,3 +1,5 @@
+Status: Superseded by ADR-0013 (change request, 2026-12-18)
+
 # Identity is chosen from a header selector, held in the session
 
 A **User** picks who they are from a header selector listing the predefined **User**s. The chosen **User** is the **Current User**, kept in the session and changeable at any time. Browsing is free without a **Current User**, but booking and cancelling require one. A session-scoped header selector is the simplest surface that makes the scope of identity obvious and openly demonstrates that identity is not secure.

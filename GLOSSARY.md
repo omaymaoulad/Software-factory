@@ -8,8 +8,12 @@ A small web app where campus **Student**s and **Staff** see which **Room**s are 
 A person using the app, identified by choosing them from a fixed set of predefined **User**s.
 _Avoid_: Account, member, person
 
+**Welcome page**:
+The entry page where a visitor chooses which predefined **User** they are before viewing **Room**s.
+_Avoid_: Identity chooser, login page
+
 **Current User**:
-The predefined **User** currently selected in the session via the header selector; required to book or cancel.
+The predefined **User** chosen on the **Welcome page** and held in the session; required to view **Room** pages, book, or cancel.
 _Avoid_: Logged-in user, session user
 
 **Role**:
@@ -47,6 +51,10 @@ _Avoid_: Deleted booking
 **Available Room**:
 A **Room** with no non-cancelled **Booking** overlapping a given `date` and `[start, end)` window.
 _Avoid_: Free room, open room
+
+**Availability list**:
+The free time ranges for one **Room** on a chosen `date`, shown with the booking form so a range can populate it.
+_Avoid_: Free slots grid, timetable
 
 **Opening Hours**:
 The daily period `08:00–18:00` during which a **Booking** must fall.
