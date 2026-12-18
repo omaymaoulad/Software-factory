@@ -93,4 +93,17 @@ class BookingPageTests {
                 .andExpect(content().string(containsString("data-start=\"10:00\"")))
                 .andExpect(content().string(containsString("data-end=\"18:00\"")));
     }
+
+    @Test
+    void bookingPageScriptFillsStartAndEndFromAvailabilityRange() throws Exception {
+        bookingService.book(alice, hallA, LocalDate.of(2026, 3, 10), LocalTime.of(9, 0), LocalTime.of(10, 0));
+
+        mockMvc.perform(get("/rooms/" + hallA.getId() + "/book").session(session).param("date", "2026-03-10"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(".availability-range")))
+                .andExpect(content().string(containsString("getElementById('startTime')")))
+                .andExpect(content().string(containsString("getElementById('endTime')")))
+                .andExpect(content().string(containsString("button.dataset.start")))
+                .andExpect(content().string(containsString("button.dataset.end")));
+    }
 }
