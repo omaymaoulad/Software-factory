@@ -13,3 +13,10 @@
  2026-12-15 | moi | 9, ticket #7 | 24 min | Filtre de disponibilité |
 | 2026-12-15 | moi | 10, ticket #8 | 30 min| Page Room, Bookings, grille horaire 
  2026-12-16 | moi | 11, ticket #9 |30 min | Annulation par le propriétaire 
+ "2026-12-18 | moi | style #18 (CSS local) | 30 min | Sonar: title manquant sur 3 pages"
+"2026-12-18 | moi | fix Sonar PR #20 | 15 min| j'ai recréé une branche supprimée (référence obsolète après fusion de la PR #19)"
+"2026-12-18 | moi | demande de changement: rédaction | 30 min | texte écrit par moi, point 4 'at least 10 rooms' corrigé plus tard"
+ "2026-12-18 | moi | grilling de la demande de changement (Q1-Q7+) | 30 min | l'agent proposait 10 salles, j'ai décidé 20 dont 7 restreintes; ADR-0010 remplacé par ADR-0013"
+"2026-12-18 | moi | commit manual: change-request | 15 min| alignement du document avec la décision du grilling"
+"2026-12-18 | moi | mise à jour de la spec #1 | 10 min 
+"2026-12-18 | moi | to-tickets #21-#24 | HhMM | j'ai ajouté un 4e ticket (contrôles de la liste)"

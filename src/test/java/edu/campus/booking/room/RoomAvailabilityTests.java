@@ -2,6 +2,7 @@ package edu.campus.booking.room;
 
 import edu.campus.booking.booking.BookingRepository;
 import edu.campus.booking.booking.BookingService;
+import edu.campus.booking.user.CurrentUserController;
 import edu.campus.booking.user.User;
 import edu.campus.booking.user.UserRepository;
 import java.time.Clock;
@@ -17,6 +18,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
@@ -56,17 +58,20 @@ class RoomAvailabilityTests {
 
     private Room hallA;
     private User alice;
+    private MockHttpSession session;
 
     @BeforeEach
     void setUp() {
         bookingRepository.deleteAll();
         hallA = roomRepository.findAll().stream().filter(r -> r.getName().equals("Hall A")).findFirst().orElseThrow();
         alice = userRepository.findAll().stream().filter(u -> u.getName().equals("Alice")).findFirst().orElseThrow();
+        session = new MockHttpSession();
+        session.setAttribute(CurrentUserController.CURRENT_USER_ID_SESSION_KEY, alice.getId());
     }
 
     @Test
     void noFilterShowsEveryRoom() throws Exception {
-        mockMvc.perform(get("/rooms"))
+        mockMvc.perform(get("/rooms").session(session))
                 .andExpect(status().isOk())
                 .andExpect(content().string(stringContainsInOrder("Hall A", "Hall B", "Lab 1")));
     }
@@ -75,7 +80,7 @@ class RoomAvailabilityTests {
     void validFilterShowsOnlyAvailableRooms() throws Exception {
         bookingService.book(alice, hallA, LocalDate.of(2026, 3, 10), LocalTime.of(10, 0), LocalTime.of(11, 0));
 
-        mockMvc.perform(get("/rooms")
+        mockMvc.perform(get("/rooms").session(session)
                         .param("date", "2026-03-10")
                         .param("startTime", "10:00")
                         .param("endTime", "11:00"))
@@ -93,8 +98,15 @@ class RoomAvailabilityTests {
         bookingService.book(alice, hallA, LocalDate.of(2026, 3, 10), LocalTime.of(10, 0), LocalTime.of(11, 0));
         bookingService.book(alice, hallB, LocalDate.of(2026, 3, 10), LocalTime.of(10, 0), LocalTime.of(11, 0));
         bookingService.book(carol, lab1, LocalDate.of(2026, 3, 10), LocalTime.of(10, 0), LocalTime.of(11, 0));
+        for (Room room : roomRepository.findAll()) {
+            boolean alreadyBooked = room.getName().equals("Hall A") || room.getName().equals("Hall B") || room.getName().equals("Lab 1");
+            if (!alreadyBooked) {
+                User owner = room.isRestricted() ? carol : alice;
+                bookingService.book(owner, room, LocalDate.of(2026, 3, 10), LocalTime.of(10, 0), LocalTime.of(11, 0));
+            }
+        }
 
-        mockMvc.perform(get("/rooms")
+        mockMvc.perform(get("/rooms").session(session)
                         .param("date", "2026-03-10")
                         .param("startTime", "10:00")
                         .param("endTime", "11:00"))
@@ -109,7 +121,7 @@ class RoomAvailabilityTests {
     void partialFilterAppliesNoFilter() throws Exception {
         bookingService.book(alice, hallA, LocalDate.of(2026, 3, 10), LocalTime.of(10, 0), LocalTime.of(11, 0));
 
-        mockMvc.perform(get("/rooms")
+        mockMvc.perform(get("/rooms").session(session)
                         .param("date", "2026-03-10")
                         .param("startTime", "10:00"))
                 .andExpect(status().isOk())
@@ -123,7 +135,7 @@ class RoomAvailabilityTests {
     void invalidFilterAppliesNoFilter() throws Exception {
         bookingService.book(alice, hallA, LocalDate.of(2026, 3, 10), LocalTime.of(10, 0), LocalTime.of(11, 0));
 
-        mockMvc.perform(get("/rooms")
+        mockMvc.perform(get("/rooms").session(session)
                         .param("date", "2026-03-10")
                         .param("startTime", "11:00")
                         .param("endTime", "10:00"))

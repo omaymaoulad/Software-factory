@@ -94,26 +94,20 @@ class BookingTests {
     }
 
     @Test
-    void bookingRequiresCurrentUserAndShowsMessageWhenMissing() throws Exception {
+    void bookingRequiresCurrentUserAndRedirectsToWelcomeWhenMissing() throws Exception {
         bookingRepository.deleteAll();
         Room hallA = roomRepository.findAll().stream()
                 .filter(r -> r.getName().equals("Hall A"))
                 .findFirst()
                 .orElseThrow();
 
-        MvcResult result = mockMvc.perform(post("/bookings")
+        mockMvc.perform(post("/bookings")
                         .param("roomId", hallA.getId().toString())
                         .param("date", "2026-12-20")
                         .param("startTime", "10:00")
                         .param("endTime", "11:00"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/rooms/" + hallA.getId()))
-                .andExpect(flash().attribute("message", "Select a Current User before booking"))
-                .andReturn();
-
-        mockMvc.perform(get("/rooms/" + hallA.getId()).flashAttrs(result.getFlashMap()))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Select a Current User before booking")));
+                .andExpect(redirectedUrl("/welcome"));
 
         assertEquals(0, bookingRepository.count());
     }
