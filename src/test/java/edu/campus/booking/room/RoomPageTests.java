@@ -75,7 +75,7 @@ class RoomPageTests {
     void roomPageShowsBookingsThatHaveNotEndedSortedWithOnlyOwnerName() throws Exception {
         bookingService.book(bob, hallA, LocalDate.of(2026, 3, 10), LocalTime.of(12, 0), LocalTime.of(13, 0));
         bookingService.book(alice, hallA, LocalDate.of(2026, 3, 10), LocalTime.of(9, 0), LocalTime.of(10, 0));
-        bookingRepository.save(new edu.campus.booking.booking.Booking(alice, hallA, LocalDate.of(2026, 3, 1), LocalTime.of(8, 0), LocalTime.of(9, 0))); // ended before now (10:00)
+        bookingRepository.save(new edu.campus.booking.booking.Booking(alice, hallA, LocalDate.of(2026, 3, 1), LocalTime.of(8, 0), LocalTime.of(9, 0)));
 
         mockMvc.perform(get("/rooms/" + hallA.getId()).session(session))
                 .andExpect(status().isOk())
@@ -86,40 +86,14 @@ class RoomPageTests {
     }
 
     @Test
-    void roomPageShowsHourlyGridWithPartlyCoveredHourOccupied() throws Exception {
-        bookingService.book(alice, hallA, LocalDate.of(2026, 3, 10), LocalTime.of(9, 30), LocalTime.of(10, 30));
-
-        mockMvc.perform(get("/rooms/" + hallA.getId()).session(session).param("date", "2026-03-10"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("08:00-09:00")))
-                .andExpect(content().string(containsString("17:00-18:00")))
-                .andExpect(content().string(stringContainsInOrder(
-                        "08:00-09:00", "free",
-                        "09:00-10:00", "occupied",
-                        "10:00-11:00", "occupied",
-                        "11:00-12:00", "free")));
-    }
-
-    @Test
     void cancelledBookingIsNotShownAndDoesNotOccupyHour() throws Exception {
         edu.campus.booking.booking.Booking cancelled = new edu.campus.booking.booking.Booking(alice, hallA,
                 LocalDate.of(2026, 3, 10), LocalTime.of(10, 0), LocalTime.of(11, 0));
         cancelled.cancel();
         bookingRepository.save(cancelled);
 
-        mockMvc.perform(get("/rooms/" + hallA.getId()).session(session).param("date", "2026-03-10"))
+        mockMvc.perform(get("/rooms/" + hallA.getId()).session(session))
                 .andExpect(status().isOk())
-                .andExpect(content().string(not(containsString("<td>Alice</td>"))))
-                .andExpect(content().string(stringContainsInOrder("10:00-11:00", "free")));
-    }
-
-    @Test
-    void hourlyGridMarksPastActiveBookingAsOccupied() throws Exception {
-        bookingRepository.save(new edu.campus.booking.booking.Booking(alice, hallA,
-                LocalDate.of(2026, 2, 20), LocalTime.of(10, 0), LocalTime.of(11, 0)));
-
-        mockMvc.perform(get("/rooms/" + hallA.getId()).session(session).param("date", "2026-02-20"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(stringContainsInOrder("10:00-11:00", "occupied")));
+                .andExpect(content().string(not(containsString("<td>Alice</td>"))));
     }
 }

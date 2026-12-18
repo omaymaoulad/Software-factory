@@ -8,6 +8,7 @@ import edu.campus.booking.user.UserRepository;
 import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,9 +31,17 @@ public class BookingController {
     }
 
     @GetMapping("/rooms/{id}/book")
-    public String showBookingForm(@PathVariable("id") Long roomId, Model model, HttpSession session) {
+    public String showBookingForm(@PathVariable("id") Long roomId,
+                                  @RequestParam(name = "date", required = false) String date,
+                                  Model model, HttpSession session) {
         Room room = roomRepository.findById(roomId).orElseThrow(() -> new IllegalArgumentException("Unknown room"));
+        LocalDate selectedDate = parseDate(date);
+        List<AvailabilityRange> availabilityList = selectedDate == null
+                ? List.of()
+                : bookingService.availabilityList(room, selectedDate);
         model.addAttribute("room", room);
+        model.addAttribute("date", date == null ? "" : date);
+        model.addAttribute("availabilityList", availabilityList);
         model.addAttribute("users", userRepository.findAll());
         model.addAttribute("currentUserId", session.getAttribute(CurrentUserController.CURRENT_USER_ID_SESSION_KEY));
         return "book";
@@ -95,13 +104,21 @@ public class BookingController {
         if (value == null || value.isBlank()) {
             return null;
         }
-        return LocalDate.parse(value);
+        try {
+            return LocalDate.parse(value);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private LocalTime parseTime(String value) {
         if (value == null || value.isBlank()) {
             return null;
         }
-        return LocalTime.parse(value);
+        try {
+            return LocalTime.parse(value);
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

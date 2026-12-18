@@ -9,12 +9,18 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class BookingService {
+
+    private static final LocalTime OPENING_START = LocalTime.of(8, 0);
+    private static final LocalTime OPENING_END = LocalTime.of(18, 0);
 
     private final Clock clock;
     private final BookingRepository bookingRepository;
@@ -58,13 +64,33 @@ public class BookingService {
         if (Duration.between(startTime, endTime).toMinutes() > 240) {
             throw new BookingRefusalException("duration must not exceed 4 hours");
         }
-        if (startTime.isBefore(LocalTime.of(8, 0)) || endTime.isAfter(LocalTime.of(18, 0))) {
+        if (startTime.isBefore(OPENING_START) || endTime.isAfter(OPENING_END)) {
             throw new BookingRefusalException("booking must fall within Opening Hours (08:00-18:00)");
         }
         LocalDate today = now.toLocalDate();
         if (date.isAfter(today.plusDays(14))) {
             throw new BookingRefusalException("date must be within the Advance Window (14 days)");
         }
+    }
+
+    public List<AvailabilityRange> availabilityList(Room room, LocalDate date) {
+        List<Booking> bookings = bookingRepository.findActiveBookingsForRoomOnDate(room, date).stream()
+                .sorted(Comparator.comparing(Booking::getStartTime))
+                .toList();
+        List<AvailabilityRange> ranges = new ArrayList<>();
+        LocalTime cursor = OPENING_START;
+        for (Booking booking : bookings) {
+            if (booking.getStartTime().isAfter(cursor)) {
+                ranges.add(new AvailabilityRange(cursor, booking.getStartTime()));
+            }
+            if (booking.getEndTime().isAfter(cursor)) {
+                cursor = booking.getEndTime();
+            }
+        }
+        if (cursor.isBefore(OPENING_END)) {
+            ranges.add(new AvailabilityRange(cursor, OPENING_END));
+        }
+        return ranges;
     }
 
     @Transactional
