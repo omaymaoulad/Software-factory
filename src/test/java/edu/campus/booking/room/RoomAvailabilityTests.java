@@ -21,6 +21,8 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -72,5 +74,15 @@ class RoomAvailabilityTests {
         mockMvc.perform(get("/rooms").session(session))
                 .andExpect(status().isOk())
                 .andExpect(content().string(stringContainsInOrder("Hall A", "Hall B", "Lab 1")));
+    }
+
+    @Test
+    void roomsPageHasNoDateStartEndFilterOrNoRoomAvailableMessage() throws Exception {
+        mockMvc.perform(get("/rooms").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("name=\"date\""))))
+                .andExpect(content().string(not(containsString("name=\"startTime\""))))
+                .andExpect(content().string(not(containsString("name=\"endTime\""))))
+                .andExpect(content().string(not(containsString("No room available"))));
     }
 }

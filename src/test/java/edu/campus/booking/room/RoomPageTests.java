@@ -86,6 +86,15 @@ class RoomPageTests {
     }
 
     @Test
+    void roomPageHasNoHourlyGridOrAvailabilityForm() throws Exception {
+        mockMvc.perform(get("/rooms/" + hallA.getId()).session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("class=\"availability-table\""))))
+                .andExpect(content().string(not(containsString("class=\"availability-form\""))))
+                .andExpect(content().string(not(containsString("Show availability"))));
+    }
+
+    @Test
     void cancelledBookingIsNotShownAndDoesNotOccupyHour() throws Exception {
         edu.campus.booking.booking.Booking cancelled = new edu.campus.booking.booking.Booking(alice, hallA,
                 LocalDate.of(2026, 3, 10), LocalTime.of(10, 0), LocalTime.of(11, 0));
