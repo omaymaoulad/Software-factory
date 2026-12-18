@@ -11,6 +11,7 @@ A small Spring Boot web app to view, book and cancel campus rooms.
 - Organise code by feature (room, booking), not by layer.
 - Use the terms defined in GLOSSARY.md, exactly, in class and method names too.
 - Write a failing test before any code.
+- Write all source files as UTF-8 without BOM.
 - Run ./mvnw verify before every commit.
 - Never delete or weaken an existing test without asking.
 ## Agent skills
