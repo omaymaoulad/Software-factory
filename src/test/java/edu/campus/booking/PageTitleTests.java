@@ -1,6 +1,8 @@
 package edu.campus.booking;
 
 import edu.campus.booking.room.RoomRepository;
+import edu.campus.booking.user.CurrentUserController;
+import edu.campus.booking.user.UserRepository;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -11,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -37,15 +40,19 @@ class PageTitleTests {
     private RoomRepository roomRepository;
 
     @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
     private RequestMappingHandlerMapping handlerMapping;
 
     @Test
     void everyPageRendersAndOwnsANonEmptyTitleInItsHead() throws Exception {
         List<String> paths = pagePaths();
         assertFalse(paths.isEmpty(), "No pages discovered");
+        MockHttpSession session = sessionWithCurrentUser();
 
         for (String path : paths) {
-            MvcResult result = mockMvc.perform(get(path))
+            MvcResult result = mockMvc.perform(get(path).session(session))
                     .andExpect(status().isOk())
                     .andReturn();
 
@@ -70,8 +77,15 @@ class PageTitleTests {
                 .flatMap(entry -> entry.getKey().getPatternValues().stream())
                 .map(pattern -> pattern.replaceAll("\\{[^/}]+\\}", roomId))
                 .toList();
-        return Stream.concat(Stream.of("/rooms", "/rooms/" + roomId, "/rooms/" + roomId + "/book"),
+        return Stream.concat(Stream.of("/welcome", "/rooms", "/rooms/" + roomId, "/rooms/" + roomId + "/book"),
                 discovered.stream()).distinct().toList();
+    }
+
+    private MockHttpSession sessionWithCurrentUser() {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(CurrentUserController.CURRENT_USER_ID_SESSION_KEY,
+                userRepository.findAll().getFirst().getId());
+        return session;
     }
 
     private static String headOf(String html, String description) {

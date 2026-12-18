@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head th:fragment="head">
     <meta charset="UTF-8">
@@ -9,18 +9,10 @@
 <header class="site-header" th:fragment="header">
     <nav class="site-nav" aria-label="Main">
         <a class="nav-link" th:href="@{/rooms}">Rooms</a>
-        <form class="current-user-form" th:action="@{/current-user}" method="post">
-            <label for="userId">Current User</label>
-            <select id="userId" name="userId">
-                <option value="">Choose a user</option>
-                <option th:each="user : ${users}"
-                        th:value="${user.id}"
-                        th:text="${user.label()}"
-                        th:selected="${currentUserId != null and currentUserId == user.id}">
-                </option>
-            </select>
-            <button type="submit">Set Current User</button>
-        </form>
+        <span class="current-user" th:if="${currentUserName != null}">
+            Current User: <span th:text="${currentUserName}">Alice</span>
+            <a class="nav-link" th:href="@{/welcome}">Change user</a>
+        </span>
     </nav>
 </header>
 </body>

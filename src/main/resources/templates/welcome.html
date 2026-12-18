@@ -1,0 +1,26 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<title>Welcome</title>
+<th:block th:insert="~{fragments/layout :: head}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="page">
+<h1>Welcome</h1>
+<p>Choose a predefined User to continue.</p>
+<form class="current-user-form" th:action="@{/current-user}" method="post">
+    <label for="userId">Current User</label>
+    <select id="userId" name="userId">
+        <option value="">Choose a user</option>
+        <option th:each="user : ${users}"
+                th:value="${user.id}"
+                th:text="${user.label()}"
+                th:selected="${currentUserId != null and currentUserId == user.id}">
+        </option>
+    </select>
+    <button type="submit">Continue</button>
+</form>
+</main>
+</body>
+</html>
