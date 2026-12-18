@@ -26,3 +26,4 @@ Default triage role labels (same names in tracker). See `docs/agents/triage-labe
 ### Domain docs
 
 Single-context layout (`GLOSSARY.md` + `docs/adr/`). See `docs/agents/domain.md`.
+- Every Thymeleaf page has its own explicit <title> element.
