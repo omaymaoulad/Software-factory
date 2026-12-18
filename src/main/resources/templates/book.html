@@ -1,26 +1,11 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Book Room</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Book Room')}"></head>
 <body>
-<header>
-    <form th:action="@{/current-user}" method="post">
-        <label for="userId">Current User</label>
-        <select id="userId" name="userId">
-            <option value="">Choose a user</option>
-            <option th:each="user : ${users}"
-                    th:value="${user.id}"
-                    th:text="${user.label()}"
-                    th:selected="${currentUserId != null and currentUserId == user.id}">
-            </option>
-        </select>
-        <button type="submit">Set Current User</button>
-    </form>
-</header>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="page">
 <h1 th:text="'Book ' + ${room.name}">Book Room</h1>
-<form th:action="@{/bookings}" method="post">
+<form class="booking-form" th:action="@{/bookings}" method="post">
     <input type="hidden" name="roomId" th:value="${room.id}" />
     <label for="date">Date</label>
     <input id="date" name="date" type="date" required />
@@ -30,6 +15,7 @@
     <input id="endTime" name="endTime" type="time" required />
     <button type="submit">Book</button>
 </form>
-<p><a th:href="@{/rooms/{id}(id=${room.id})}">Back to room</a></p>
+<p class="back-link"><a th:href="@{/rooms/{id}(id=${room.id})}">Back to room</a></p>
+</main>
 </body>
 </html>
