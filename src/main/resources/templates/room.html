@@ -1,32 +1,17 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Room</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Room')}"></head>
 <body>
-<header>
-    <form th:action="@{/current-user}" method="post">
-        <label for="userId">Current User</label>
-        <select id="userId" name="userId">
-            <option value="">Choose a user</option>
-            <option th:each="user : ${users}"
-                    th:value="${user.id}"
-                    th:text="${user.label()}"
-                    th:selected="${currentUserId != null and currentUserId == user.id}">
-            </option>
-        </select>
-        <button type="submit">Set Current User</button>
-    </form>
-</header>
-<p th:if="${message}" th:text="${message}"></p>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="page">
+<p class="message" th:if="${message}" th:text="${message}"></p>
 <h1 th:text="${room.name}">Room</h1>
 <p>Capacity: <span th:text="${room.capacity}">0</span></p>
-<p>Restricted: <span th:text="${room.restricted} ? 'Yes' : 'No'">No</span></p>
-<p><a th:href="@{/rooms/{id}/book(id=${room.id})}">Book this room</a></p>
+<p>Restricted: <span th:class="${room.restricted} ? 'badge badge-restricted' : 'badge'" th:text="${room.restricted} ? 'Yes' : 'No'">No</span></p>
+<p><a class="button-link" th:href="@{/rooms/{id}/book(id=${room.id})}">Book this room</a></p>
 
 <h2>Bookings</h2>
-<table>
+<table class="bookings-table">
     <thead>
     <tr>
         <th>Date</th>
@@ -52,12 +37,12 @@
 </table>
 
 <h2>Availability</h2>
-<form th:action="@{/rooms/{id}(id=${room.id})}" method="get">
+<form class="availability-form" th:action="@{/rooms/{id}(id=${room.id})}" method="get">
     <label for="date">Date</label>
     <input id="date" type="date" name="date" th:value="${date}">
     <button type="submit">Show availability</button>
 </form>
-<table th:if="${!#lists.isEmpty(hourSlots)}">
+<table class="availability-table" th:if="${!#lists.isEmpty(hourSlots)}">
     <thead>
     <tr>
         <th>Hour</th>
@@ -65,13 +50,14 @@
     </tr>
     </thead>
     <tbody>
-    <tr th:each="slot : ${hourSlots}">
+    <tr th:each="slot : ${hourSlots}" th:class="${slot.occupied} ? 'slot-occupied' : 'slot-free'">
         <td th:text="${slot.label}">08:00-09:00</td>
         <td th:text="${slot.occupied} ? 'occupied' : 'free'">free</td>
     </tr>
     </tbody>
 </table>
 
-<p><a th:href="@{/rooms}">Back to rooms</a></p>
+<p class="back-link"><a th:href="@{/rooms}">Back to rooms</a></p>
+</main>
 </body>
 </html>

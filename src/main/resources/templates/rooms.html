@@ -1,26 +1,11 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Rooms</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Rooms')}"></head>
 <body>
-<header>
-    <form th:action="@{/current-user}" method="post">
-        <label for="userId">Current User</label>
-        <select id="userId" name="userId">
-            <option value="">Choose a user</option>
-            <option th:each="user : ${users}"
-                    th:value="${user.id}"
-                    th:text="${user.label()}"
-                    th:selected="${currentUserId != null and currentUserId == user.id}">
-            </option>
-        </select>
-        <button type="submit">Set Current User</button>
-    </form>
-</header>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="page">
 <h1>Rooms</h1>
-<form th:action="@{/rooms}" method="get">
+<form class="filter-form" th:action="@{/rooms}" method="get">
     <label for="date">Date</label>
     <input id="date" type="date" name="date" th:value="${date}">
     <label for="startTime">Start time</label>
@@ -29,8 +14,8 @@
     <input id="endTime" type="time" name="endTime" th:value="${endTime}">
     <button type="submit">Filter</button>
 </form>
-<p th:if="${noRoomAvailable}">No room available</p>
-<table>
+<p class="empty-message" th:if="${noRoomAvailable}">No room available</p>
+<table class="room-table">
     <thead>
     <tr>
         <th>Name</th>
@@ -43,10 +28,11 @@
     <tr th:each="room : ${rooms}">
         <td th:text="${room.name}">Name</td>
         <td th:text="${room.capacity}">0</td>
-        <td th:text="${room.restricted} ? 'Yes' : 'No'">No</td>
+        <td><span th:class="${room.restricted} ? 'badge badge-restricted' : 'badge'" th:text="${room.restricted} ? 'Yes' : 'No'">No</span></td>
         <td><a th:href="@{/rooms/{id}/book(id=${room.id})}">Book</a></td>
     </tr>
     </tbody>
 </table>
+</main>
 </body>
 </html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title}">Campus Room Booking</title>
+    <link rel="stylesheet" href="/css/style.css" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="site-header" th:fragment="header">
+    <nav class="site-nav" aria-label="Main">
+        <a class="nav-link" th:href="@{/rooms}">Rooms</a>
+        <form class="current-user-form" th:action="@{/current-user}" method="post">
+            <label for="userId">Current User</label>
+            <select id="userId" name="userId">
+                <option value="">Choose a user</option>
+                <option th:each="user : ${users}"
+                        th:value="${user.id}"
+                        th:text="${user.label()}"
+                        th:selected="${currentUserId != null and currentUserId == user.id}">
+                </option>
+            </select>
+            <button type="submit">Set Current User</button>
+        </form>
+    </nav>
+</header>
+</body>
+</html>
