@@ -7,20 +7,31 @@
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="page">
-<h1>Welcome</h1>
-<p>Choose a predefined User to continue.</p>
+<section class="welcome-intro">
+    <h1>Welcome</h1>
+    <p>Choose a predefined User to continue.</p>
+</section>
+<ul class="user-cards">
+    <li class="user-card" th:each="user : ${users}">
+        <span class="user-card-name" th:text="${user.label()}">Alice (Student)</span>
+        <span class="user-card-role" th:text="${#strings.capitalize(#strings.toLowerCase(user.role.name()))}">Student</span>
+    </li>
+</ul>
 <form class="current-user-form" th:action="@{/current-user}" method="post">
-    <label for="userId">Current User</label>
-    <select id="userId" name="userId">
-        <option value="">Choose a user</option>
-        <option th:each="user : ${users}"
-                th:value="${user.id}"
-                th:text="${user.label()}"
-                th:selected="${currentUserId != null and currentUserId == user.id}">
-        </option>
-    </select>
+    <div class="field">
+        <label for="userId">Current User</label>
+        <select id="userId" name="userId">
+            <option value="">Choose a user</option>
+            <option th:each="user : ${users}"
+                    th:value="${user.id}"
+                    th:text="${user.label()}"
+                    th:selected="${currentUserId != null and currentUserId == user.id}">
+            </option>
+        </select>
+    </div>
     <button type="submit">Continue</button>
 </form>
 </main>
+<th:block th:insert="~{fragments/layout :: footer}"></th:block>
 </body>
 </html>
