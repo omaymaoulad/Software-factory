@@ -11,10 +11,11 @@ A small Spring Boot web app to view, book and cancel campus rooms.
 - Organise code by feature (room, booking), not by layer.
 - Use the terms defined in GLOSSARY.md, exactly, in class and method names too.
 - Write a failing test before any code.
-- All source files must be written as UTF-8 without BOM.
 - Run ./mvnw verify before every commit.
 - Never delete or weaken an existing test without asking.
 ## Agent skills
+
+- When context nears exhaustion or a model limit hits mid-ticket, run @handoff first (tests run, failing state, exact next step) and save it under docs/handoffs/ before any wip commit.
 
 ### Issue tracker
 
@@ -27,4 +28,3 @@ Default triage role labels (same names in tracker). See `docs/agents/triage-labe
 ### Domain docs
 
 Single-context layout (`GLOSSARY.md` + `docs/adr/`). See `docs/agents/domain.md`.
-- Every Thymeleaf page has its own explicit <title> element.

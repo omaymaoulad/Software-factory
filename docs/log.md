@@ -24,3 +24,4 @@
 | 21 | 2026-12-18 | moi | Ticket #22 (reprise) | ~45 min | Suite avec DeepSeek V4 Flash Free, retrait de l'ancienne interface | Build cassé par un BOM UTF-8 dans un fichier Java. Changement de modèle |
 | 22 | 2026-12-19 | moi | Ticket #23 | ~30 min | Filtre de type, recherche par nom, tri | La CI a échoué : le Maven Wrapper ne téléchargeait pas Maven 3.10.2 |
 | 23 | 2026-12-19 | moi | Ticket #24 | ~50 min | Design beige et marron, salles en cartes | Tests verts mais style invisible dans le navigateur normal : cache du CSS, ancienne instance sur le port 8080. Rendu correct en navigation privée |
+| 24 | 2026-12-19 | moi | Rétro | ~30 min | 7 propositions, 2 retenues (test anti-BOM, rappel de handoff), docs/retro.md | Rien |
