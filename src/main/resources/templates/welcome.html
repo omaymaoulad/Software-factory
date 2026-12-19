@@ -18,15 +18,17 @@
     </li>
 </ul>
 <form class="current-user-form" th:action="@{/current-user}" method="post">
-    <label for="userId">Current User</label>
-    <select id="userId" name="userId">
-        <option value="">Choose a user</option>
-        <option th:each="user : ${users}"
-                th:value="${user.id}"
-                th:text="${user.label()}"
-                th:selected="${currentUserId != null and currentUserId == user.id}">
-        </option>
-    </select>
+    <div class="field">
+        <label for="userId">Current User</label>
+        <select id="userId" name="userId">
+            <option value="">Choose a user</option>
+            <option th:each="user : ${users}"
+                    th:value="${user.id}"
+                    th:text="${user.label()}"
+                    th:selected="${currentUserId != null and currentUserId == user.id}">
+            </option>
+        </select>
+    </div>
     <button type="submit">Continue</button>
 </form>
 </main>

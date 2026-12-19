@@ -12,21 +12,27 @@
     <p class="hero-subtitle">Find a space that fits your day.</p>
 </section>
 <form class="room-controls" th:action="@{/rooms}" method="get">
-    <label for="type">Type</label>
-    <select id="type" name="type">
-        <option value="all" th:selected="${selectedType == 'all'}">All</option>
-        <option value="normal" th:selected="${selectedType == 'normal'}">Normal</option>
-        <option value="restricted" th:selected="${selectedType == 'restricted'}">Restricted</option>
-    </select>
+    <div class="field">
+        <label for="type">Type</label>
+        <select id="type" name="type">
+            <option value="all" th:selected="${selectedType == 'all'}">All</option>
+            <option value="normal" th:selected="${selectedType == 'normal'}">Normal</option>
+            <option value="restricted" th:selected="${selectedType == 'restricted'}">Restricted</option>
+        </select>
+    </div>
 
-    <label for="name">Name</label>
-    <input id="name" name="name" type="text" th:value="${selectedName}" />
+    <div class="field">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" th:value="${selectedName}" />
+    </div>
 
-    <label for="sort">Sort</label>
-    <select id="sort" name="sort">
-        <option value="name" th:selected="${selectedSort == 'name'}">Name</option>
-        <option value="capacity" th:selected="${selectedSort == 'capacity'}">Capacity</option>
-    </select>
+    <div class="field">
+        <label for="sort">Sort</label>
+        <select id="sort" name="sort">
+            <option value="name" th:selected="${selectedSort == 'name'}">Name</option>
+            <option value="capacity" th:selected="${selectedSort == 'capacity'}">Capacity</option>
+        </select>
+    </div>
 
     <button type="submit">Apply</button>
 </form>

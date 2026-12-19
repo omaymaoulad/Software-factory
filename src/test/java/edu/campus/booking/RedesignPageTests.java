@@ -92,6 +92,28 @@ class RedesignPageTests {
         }
     }
 
+    @Test
+    void formLabelsAreGroupedAboveTheirControls() throws Exception {
+        MockHttpSession session = sessionWithCurrentUser();
+        String roomId = String.valueOf(roomRepository.findAll().getFirst().getId());
+
+        for (String path : List.of("/welcome", "/rooms", "/rooms/" + roomId + "/book")) {
+            String html = mockMvc.perform(get(path).session(session))
+                    .andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+
+            for (String field : List.of("userId", "type", "name", "sort", "date", "startTime", "endTime")) {
+                if (!html.contains("for=\"" + field + "\"")) {
+                    continue;
+                }
+                Pattern grouped = Pattern.compile(
+                        "(?s)<div class=\"field\">\\s*<label for=\"" + field + "\">[^<]*</label>\\s*"
+                                + "<(?:input|select)\\b[^>]*id=\"" + field + "\"");
+                assertTrue(grouped.matcher(html).find(), path + ": " + field + " label is not above its control");
+            }
+        }
+    }
+
     private MockHttpSession sessionWithCurrentUser() {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute(CurrentUserController.CURRENT_USER_ID_SESSION_KEY,

@@ -13,8 +13,10 @@
     <section class="availability-panel">
         <h2>Availability</h2>
         <form class="availability-form" th:action="@{/rooms/{id}/book(id=${room.id})}" method="get">
-            <label for="availability-date">Date</label>
-            <input id="availability-date" type="date" name="date" th:value="${date}" required>
+            <div class="field">
+                <label for="availability-date">Date</label>
+                <input id="availability-date" type="date" name="date" th:value="${date}" required>
+            </div>
             <button type="submit">Show availability</button>
         </form>
         <div th:if="${!#strings.isEmpty(date)}">
@@ -34,12 +36,18 @@
         <h2>Booking form</h2>
         <form class="booking-form" th:action="@{/bookings}" method="post">
             <input type="hidden" name="roomId" th:value="${room.id}" />
-            <label for="date">Date</label>
-            <input id="date" name="date" type="date" th:value="${date}" required />
-            <label for="startTime">Start time</label>
-            <input id="startTime" name="startTime" type="time" required />
-            <label for="endTime">End time</label>
-            <input id="endTime" name="endTime" type="time" required />
+            <div class="field">
+                <label for="date">Date</label>
+                <input id="date" name="date" type="date" th:value="${date}" required />
+            </div>
+            <div class="field">
+                <label for="startTime">Start time</label>
+                <input id="startTime" name="startTime" type="time" required />
+            </div>
+            <div class="field">
+                <label for="endTime">End time</label>
+                <input id="endTime" name="endTime" type="time" required />
+            </div>
             <button type="submit">Book</button>
         </form>
     </section>
