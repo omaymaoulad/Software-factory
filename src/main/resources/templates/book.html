@@ -46,6 +46,7 @@
 </div>
 <p class="back-link"><a th:href="@{/rooms/{id}(id=${room.id})}">Back to room</a></p>
 </main>
+<th:block th:insert="~{fragments/layout :: footer}"></th:block>
 <script>
 document.querySelectorAll('.availability-range').forEach(function (button) {
     button.addEventListener('click', function () {

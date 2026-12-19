@@ -7,7 +7,10 @@
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="page">
-<h1>Rooms</h1>
+<section class="rooms-hero">
+    <h1 class="hero-title">Rooms</h1>
+    <p class="hero-subtitle">Find a space that fits your day.</p>
+</section>
 <form class="room-controls" th:action="@{/rooms}" method="get">
     <label for="type">Type</label>
     <select id="type" name="type">
@@ -31,24 +34,15 @@
 <p class="rooms-count" th:text="${roomCount} + ' matching Rooms'">0 matching Rooms</p>
 <p class="message" th:if="${#lists.isEmpty(rooms)}">No Rooms match</p>
 
-<table class="room-table" th:if="${!#lists.isEmpty(rooms)}">
-    <thead>
-    <tr>
-        <th>Name</th>
-        <th>Capacity</th>
-        <th>Restricted</th>
-        <th>Action</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="room : ${rooms}">
-        <td th:text="${room.name}">Name</td>
-        <td th:text="${room.capacity}">0</td>
-        <td><span th:class="${room.restricted} ? 'badge badge-restricted' : null" th:text="${room.restricted} ? 'Yes' : 'No'">No</span></td>
-        <td><a th:href="@{/rooms/{id}/book(id=${room.id})}">Book</a></td>
-    </tr>
-    </tbody>
-</table>
+<div class="rooms-grid" th:if="${!#lists.isEmpty(rooms)}">
+    <article class="room-card" th:each="room : ${rooms}">
+        <h2 class="room-card-name" th:text="${room.name}">Name</h2>
+        <p class="room-card-capacity">Capacity: <span th:text="${room.capacity}">0</span></p>
+        <p class="room-card-restricted">Restricted Room: <span th:class="${room.restricted} ? 'badge badge-restricted' : 'badge'" th:text="${room.restricted} ? 'Yes' : 'No'">No</span></p>
+        <a class="button-link" th:href="@{/rooms/{id}/book(id=${room.id})}">Book</a>
+    </article>
+</div>
 </main>
+<th:block th:insert="~{fragments/layout :: footer}"></th:block>
 </body>
 </html>
