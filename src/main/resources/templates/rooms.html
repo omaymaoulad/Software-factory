@@ -8,7 +8,30 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="page">
 <h1>Rooms</h1>
-<table class="room-table">
+<form class="room-controls" th:action="@{/rooms}" method="get">
+    <label for="type">Type</label>
+    <select id="type" name="type">
+        <option value="all" th:selected="${selectedType == 'all'}">All</option>
+        <option value="normal" th:selected="${selectedType == 'normal'}">Normal</option>
+        <option value="restricted" th:selected="${selectedType == 'restricted'}">Restricted</option>
+    </select>
+
+    <label for="name">Name</label>
+    <input id="name" name="name" type="text" th:value="${selectedName}" />
+
+    <label for="sort">Sort</label>
+    <select id="sort" name="sort">
+        <option value="name" th:selected="${selectedSort == 'name'}">Name</option>
+        <option value="capacity" th:selected="${selectedSort == 'capacity'}">Capacity</option>
+    </select>
+
+    <button type="submit">Apply</button>
+</form>
+
+<p class="rooms-count" th:text="${roomCount} + ' matching Rooms'">0 matching Rooms</p>
+<p class="message" th:if="${#lists.isEmpty(rooms)}">No Rooms match</p>
+
+<table class="room-table" th:if="${!#lists.isEmpty(rooms)}">
     <thead>
     <tr>
         <th>Name</th>
