@@ -1,24 +1,58 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-<title th:text="'Book Room'">Book Room</title>
+<title th:text="'Book ' + ${room.name}">Book Room</title>
 <th:block th:insert="~{fragments/layout :: head}"></th:block>
 </head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="page">
+<p class="message" th:if="${message}" th:text="${message}"></p>
 <h1 th:text="'Book ' + ${room.name}">Book Room</h1>
-<form class="booking-form" th:action="@{/bookings}" method="post">
-    <input type="hidden" name="roomId" th:value="${room.id}" />
-    <label for="date">Date</label>
-    <input id="date" name="date" type="date" required />
-    <label for="startTime">Start time</label>
-    <input id="startTime" name="startTime" type="time" required />
-    <label for="endTime">End time</label>
-    <input id="endTime" name="endTime" type="time" required />
-    <button type="submit">Book</button>
-</form>
+<div class="booking-layout">
+    <section class="availability-panel">
+        <h2>Availability</h2>
+        <form class="availability-form" th:action="@{/rooms/{id}/book(id=${room.id})}" method="get">
+            <label for="availability-date">Date</label>
+            <input id="availability-date" type="date" name="date" th:value="${date}" required>
+            <button type="submit">Show availability</button>
+        </form>
+        <div th:if="${!#strings.isEmpty(date)}">
+            <h3>Availability list</h3>
+            <p th:if="${#lists.isEmpty(availabilityList)}">No free time ranges</p>
+            <ul class="availability-list" th:if="${!#lists.isEmpty(availabilityList)}">
+                <li th:each="range : ${availabilityList}">
+                    <button type="button" class="availability-range"
+                            th:text="${range.label}"
+                            th:attr="data-start=${range.startTime},data-end=${range.endTime}">08:00-09:00</button>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="booking-panel">
+        <h2>Booking form</h2>
+        <form class="booking-form" th:action="@{/bookings}" method="post">
+            <input type="hidden" name="roomId" th:value="${room.id}" />
+            <label for="date">Date</label>
+            <input id="date" name="date" type="date" th:value="${date}" required />
+            <label for="startTime">Start time</label>
+            <input id="startTime" name="startTime" type="time" required />
+            <label for="endTime">End time</label>
+            <input id="endTime" name="endTime" type="time" required />
+            <button type="submit">Book</button>
+        </form>
+    </section>
+</div>
 <p class="back-link"><a th:href="@{/rooms/{id}(id=${room.id})}">Back to room</a></p>
 </main>
+<script>
+document.querySelectorAll('.availability-range').forEach(function (button) {
+    button.addEventListener('click', function () {
+        document.getElementById('startTime').value = button.dataset.start;
+        document.getElementById('endTime').value = button.dataset.end;
+    });
+});
+</script>
 </body>
 </html>

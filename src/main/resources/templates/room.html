@@ -39,27 +39,6 @@
     </tbody>
 </table>
 
-<h2>Availability</h2>
-<form class="availability-form" th:action="@{/rooms/{id}(id=${room.id})}" method="get">
-    <label for="date">Date</label>
-    <input id="date" type="date" name="date" th:value="${date}">
-    <button type="submit">Show availability</button>
-</form>
-<table class="availability-table" th:if="${!#lists.isEmpty(hourSlots)}">
-    <thead>
-    <tr>
-        <th>Hour</th>
-        <th>Status</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="slot : ${hourSlots}" th:class="${slot.occupied} ? 'slot-occupied' : 'slot-free'">
-        <td th:text="${slot.label}">08:00-09:00</td>
-        <td th:text="${slot.occupied} ? 'occupied' : 'free'">free</td>
-    </tr>
-    </tbody>
-</table>
-
 <p class="back-link"><a th:href="@{/rooms}">Back to rooms</a></p>
 </main>
 </body>
